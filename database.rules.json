@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "visits": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['shop','outcome','note','time']) && $id.length === 36",
+          "shop": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+          "outcome": { ".validate": "newData.val() === 'Order placed' || newData.val() === 'Follow up' || newData.val() === 'No order' || newData.val() === 'Shop closed'" },
+          "note": { ".validate": "newData.isString() && newData.val().length <= 500" },
+          "time": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
