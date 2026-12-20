@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import { useNetworkState } from 'expo-network'
 import { upload } from './backend'
 import { loadVisits, saveVisit } from './storage'
-import { syncVisits, type Visit } from './visits'
+import { canSync, syncVisits, type Visit } from './visits'
 
 export function useVisits() {
   const [visits, setVisits] = useState<Visit[]>([])
@@ -14,7 +14,7 @@ export function useVisits() {
   const [now, setNow] = useState(new Date())
   const running = useRef(false)
   const network = useNetworkState()
-  const offline = network.isConnected === false || network.isInternetReachable === false
+  const offline = !canSync(network)
 
   const refresh = useCallback(async () => {
     setNow(new Date())

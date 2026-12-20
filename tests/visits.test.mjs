@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { syncVisits, todaysVisits } from '../src/visits.ts'
+import { canSync, syncVisits, todaysVisits } from '../src/visits.ts'
 
 const today = new Date(2026, 11, 20)
 const visit = { id: 'a', shop: 'Corner Store', outcome: 'Follow up', note: '', time: +today, synced: false }
@@ -44,4 +44,20 @@ test('skip synced visits and continue after a failed upload', async () => {
 test('today starts at local midnight and newest visits come first', () => {
   const rows = [visit, { ...visit, time: +today - 1 }, { ...visit, time: +today + 1 }]
   assert.deepEqual(todaysVisits(rows, today), [rows[2], visit])
+})
+
+test('wait for connectivity on startup and when Wi-Fi has no internet', () => {
+  assert.equal(canSync({}), false)
+  assert.equal(canSync({ isConnected: false }), false)
+  assert.equal(canSync({ isConnected: true, isInternetReachable: false }), false)
+  assert.equal(canSync({ isConnected: true, isInternetReachable: true }), true)
+})
+
+test('a stalled upload releases the queue and leaves the visit pending for reconnect', async () => {
+  const saved = []
+  const save = async (row) => saved.push(row)
+  await syncVisits([visit], () => new Promise(() => {}), save, 10)
+  assert.deepEqual(saved, [])
+  await syncVisits([visit], async () => {}, save)
+  assert.deepEqual(saved, [{ ...visit, synced: true }])
 })

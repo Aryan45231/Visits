@@ -46,13 +46,15 @@ export default function Home() {
           {today.length}
         </Text>
       </View>
-      {(error || pending > 0) && (
+      {(error || offline || pending > 0) && (
         <View style={[s.row, { paddingVertical: 10 }]}>
           <Text style={[s.body, { flex: 1 }]}>
             {error
               ? 'Couldn’t load visits.'
               : offline
-                ? 'Saved on this device. Sync will resume online.'
+                ? pending
+                  ? 'Saved on this device. Sync will resume online.'
+                  : 'You can still log visits offline.'
                 : busy
                   ? 'Syncing visits…'
                   : pending + ' waiting to sync'}
